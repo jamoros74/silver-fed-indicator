@@ -8,12 +8,10 @@ st.title("Silver FED Indicator")
 st.caption("Datos gratuitos. Señal orientativa, no asesoramiento financiero.")
 
 def precios(simbolo):
-    datos = yf.download(simbolo, period="6mo", interval="1d",
-                        auto_adjust=False, progress=False)
+    datos = yf.download(simbolo, period="6mo", interval="1d", auto_adjust=False, progress=False)
     if datos.empty:
         return None, None, None
-    cierre = datos["Close"].dropna()
-    cierre = cierre.squeeze()
+    cierre = datos["Close"].dropna().squeeze()
     return float(cierre.iloc[-1]), float(cierre.iloc[0]), cierre
 
 plata, plata_inicio, serie_plata = precios("SI=F")
@@ -37,19 +35,19 @@ elif cambio_dolar > 1:
     puntuacion -= 20
 
 if puntuacion >= 35:
-    señal = "ALCISTA"
+    senal = "ALCISTA"
 elif puntuacion <= -35:
-    señal = "BAJISTA"
+    senal = "BAJISTA"
 else:
-    señal = "NEUTRAL"
+    senal = "NEUTRAL"
 
 st.metric("Plata", f"{plata:.2f} USD/onza", f"{cambio_plata:.2f}%")
-st.metric("Índice del dólar", f"{dolar:.2f}", f"{cambio_dolar:.2f}%")
+st.metric("Indice del dolar", f"{dolar:.2f}", f"{cambio_dolar:.2f}%")
 
 st.divider()
-st.subheader(f"Señal: {señal}")
-st.write(f"Puntuación actual: **{puntuacion}/100**")
-st.line_chart({"Plata": serie_plata, "Dólar": serie_dolar})
+st.subheader(f"Senal: {senal}")
+st.write(f"Puntuacion actual: {puntuacion}/100")
+st.line_chart({"Plata": serie_plata, "Dolar": serie_dolar})
 
 st.subheader("Comunicados recientes de la FED")
 rss = feedparser.parse("https://www.federalreserve.gov/feeds/press_all.xml")
@@ -60,8 +58,3 @@ for entrada in rss.entries[:5]:
 
 st.caption("Actualizado: " + datetime.now().strftime("%d/%m/%Y %H:%M"))
 
-    st.write(f"**{entrada.title}**")
-    st.caption(entrada.get("published", "Fecha no disponible"))
-    st.write(entrada.link)
-
-st.caption("Actualizado: " + datetime.now().strftime("%d/%m/%Y %H:%M"))
