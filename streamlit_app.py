@@ -10,22 +10,27 @@ st.caption("Datos gratuitos. Señal orientativa, no asesoramiento financiero.")
 def precios(simbolo):
     datos = yf.download(simbolo, period="6mo", interval="1d",
                         auto_adjust=False, progress=False)
+    if datos.empty:
+        return None, None, None
     cierre = datos["Close"].dropna()
+    cierre = cierre.squeeze()
     return float(cierre.iloc[-1]), float(cierre.iloc[0]), cierre
 
 plata, plata_inicio, serie_plata = precios("SI=F")
 dolar, dolar_inicio, serie_dolar = precios("DX-Y.NYB")
 
+if plata is None or dolar is None:
+    st.error("No se han podido descargar los datos. Intenta recargar en unos minutos.")
+    st.stop()
+
 cambio_plata = (plata / plata_inicio - 1) * 100
 cambio_dolar = (dolar / dolar_inicio - 1) * 100
 
 puntuacion = 0
-
 if cambio_plata > 3:
     puntuacion += 25
 elif cambio_plata < -3:
     puntuacion -= 25
-
 if cambio_dolar < -1:
     puntuacion += 20
 elif cambio_dolar > 1:
@@ -47,11 +52,14 @@ st.write(f"Puntuación actual: **{puntuacion}/100**")
 st.line_chart({"Plata": serie_plata, "Dólar": serie_dolar})
 
 st.subheader("Comunicados recientes de la FED")
-rss = feedparser.parse(
-    "https://www.federalreserve.gov/feeds/press_all.xml"
-)
-
+rss = feedparser.parse("https://www.federalreserve.gov/feeds/press_all.xml")
 for entrada in rss.entries[:5]:
+    st.write(f"**{entrada.title}**")
+    st.caption(entrada.get("published", "Fecha no disponible"))
+    st.write(entrada.link)
+
+st.caption("Actualizado: " + datetime.now().strftime("%d/%m/%Y %H:%M"))
+
     st.write(f"**{entrada.title}**")
     st.caption(entrada.get("published", "Fecha no disponible"))
     st.write(entrada.link)
